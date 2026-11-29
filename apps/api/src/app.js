@@ -10,7 +10,7 @@ const date=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>!Number.isNaN(Date.
 export function createApp(config={}) {
  const app=express(); const mode=config.mode??process.env.DATA_MODE??'demo';
  if(!['demo','supabase'].includes(mode))throw Error('Invalid DATA_MODE');
- if(process.env.NODE_ENV==='production'&&mode!=='supabase')throw Error('Production requires DATA_MODE=supabase');
+ if(process.env.NODE_ENV==='production'&&mode!=='supabase'&&process.env.ALLOW_DEMO_DEPLOYMENT!=='true')throw Error('Production requires Supabase or an explicitly enabled demo deployment');
  const url=config.url??process.env.SUPABASE_URL,key=config.key??process.env.SUPABASE_ANON_KEY;
  if(mode==='supabase'&&(!url||!key))throw Error('Supabase URL and anon key required');
  const store=new DemoStore();const clients=token=>createClient(url,key,{auth:{persistSession:false},global:{headers:token?{Authorization:`Bearer ${token}`}:{}}});
