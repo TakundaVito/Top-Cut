@@ -9,6 +9,14 @@
 - Explicit Content Security Policy, immutable cache headers for fingerprinted assets, no-cache HTML, no-store API responses and request identifiers.
 - Readable formatted source, lint, TypeScript, build and API privacy checks.
 
+## Dark theme and request hardening update
+
+Shared charcoal and gold theme tokens now cover forms, booking dialogs, cards, inputs and navigation. Native UI is configured dark; the SPA export receives explicit dark first-paint styles, colour-scheme metadata and keyboard focus outlines. Text and control border contrast are checked automatically. Route render failures show a recoverable error screen without exposing technical details.
+
+API mutation requests reject cross-site browser origins. Booking creation and cancellation have a separate per-user limit of 20 changes per minute; the existing IP-wide limit remains. Booking history is capped at 100 database records. The health response identifies whether persistence is temporary or database-backed.
+
+The project still needs a dedicated Supabase project before live customer operations. The account currently exposes only unrelated school and distribution projects. Supabase project creation requires the user's organization selection; no existing project has been reused or changed.
+
 ## Remaining launch requirements
 
 The Render deployment remains a demo. Do not advertise real availability or collect real customer payments yet.

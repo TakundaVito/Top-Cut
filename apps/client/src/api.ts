@@ -48,6 +48,10 @@ export async function api<T>(
         ...options.headers,
       },
     });
+    if (!res.headers.get("content-type")?.includes("application/json"))
+      throw Error(
+        "The service returned an unexpected response. Please try again.",
+      );
     const body = await res.json();
     if (!res.ok)
       throw Error(body.message || "Could not complete your request.");

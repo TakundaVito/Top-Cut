@@ -46,6 +46,22 @@ export function createApp(config = {}) {
     createHmac("sha256", demoSecret).update(id).digest("hex");
   app.disable("x-powered-by");
   app.use((req, res, next) => {
+    if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
+    const origin = req.get("origin");
+    const allowed = new Set([
+      config.origin ?? process.env.WEB_ORIGIN ?? "http://localhost:8081",
+      `${req.protocol}://${req.get("host")}`,
+    ]);
+    if (
+      req.get("sec-fetch-site") === "cross-site" ||
+      (origin && !allowed.has(origin))
+    )
+      return res
+        .status(403)
+        .json({ message: "This request origin is not allowed." });
+    next();
+  });
+  app.use((req, res, next) => {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Request-Id", randomUUID());
     next();
@@ -57,7 +73,7 @@ export function createApp(config = {}) {
     const [id, signature] = raw.split(".");
     const valid =
       uuid.safeParse(id).success &&
-      /^[a-f0-9]{64}$/.test(signature ?? '') &&
+      /^[a-f0-9]{64}$/.test(signature ?? "") &&
       timingSafeEqual(Buffer.from(signature), Buffer.from(sign(id)));
     req.demoId = valid ? id : randomUUID();
     if (!valid)
@@ -91,7 +107,12 @@ export function createApp(config = {}) {
     }),
   );
   app.get("/health", (_req, res) =>
-    res.json({ status: "ok", mode, version: "0.1.0" }),
+    res.json({
+      status: "ok",
+      mode,
+      version: "0.2.0",
+      persistence: mode === "demo" ? "temporary" : "database",
+    }),
   );
   app.get("/services", (_req, res) => res.json(services));
   app.get("/barbers", async (req, res) => {
@@ -151,11 +172,18 @@ export function createApp(config = {}) {
     const { data, error } = await req.db
       .from("bookings")
       .select("*")
-      .order("start", { ascending: true });
+      .order("start", { ascending: false })
+      .limit(100);
     if (error) throw error;
     res.json(data);
   });
-  app.post("/bookings", async (req, res) => {
+  const bookingLimit = rateLimit({
+    windowMs: 60000,
+    limit: 20,
+    keyGenerator: (req) => req.userId,
+    message: { message: "Too many booking changes. Please wait a minute." },
+  });
+  app.post("/bookings", bookingLimit, async (req, res) => {
     const body = z
       .object({
         barberId: uuid,
@@ -180,7 +208,7 @@ export function createApp(config = {}) {
     }
     res.status(201).json(data);
   });
-  app.post("/bookings/:id/cancel", async (req, res) => {
+  app.post("/bookings/:id/cancel", bookingLimit, async (req, res) => {
     const id = uuid.parse(req.params.id);
     if (mode === "demo") {
       const booking = store.bookings.find(

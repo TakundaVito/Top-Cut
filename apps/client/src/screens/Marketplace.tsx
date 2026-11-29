@@ -1,3 +1,4 @@
+import { theme } from "../theme";
 import { SafeAreaView } from "react-native-safe-area-context";
 import React, { useEffect, useState, useRef } from "react";
 import {
@@ -73,7 +74,7 @@ function Button({
         disabled && { opacity: 0.45 },
       ]}
     >
-      <Text style={[s.buttonText, secondary && { color: "#193d32" }]}>
+      <Text style={[s.buttonText, secondary && { color: theme.text }]}>
         {label}
       </Text>
     </Pressable>
@@ -276,6 +277,8 @@ export default function App() {
       <Text style={s.cardTitle}>Your next good haircut starts here</Text>
       <Text style={s.muted}>Sign in to book and manage appointments.</Text>
       <TextInput
+        placeholderTextColor={theme.muted}
+        selectionColor={theme.accent}
         accessibilityLabel="Email"
         style={s.input}
         value={email}
@@ -285,6 +288,8 @@ export default function App() {
         keyboardType="email-address"
       />
       <TextInput
+        placeholderTextColor={theme.muted}
+        selectionColor={theme.accent}
         accessibilityLabel="Password"
         style={s.input}
         value={password}
@@ -317,7 +322,7 @@ export default function App() {
   );
   return (
     <SafeAreaView style={s.safe}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <ScrollView
         ref={scrollRef}
         contentContainerStyle={s.page}
@@ -326,7 +331,7 @@ export default function App() {
         <View style={s.nav}>
           <Pressable onPress={() => setTab("Explore")}>
             <Text style={s.logo}>
-              Top Cut<Text style={{ color: "#9eb58b" }}> ●</Text>
+              Top Cut<Text style={{ color: theme.accent }}> ●</Text>
             </Text>
           </Pressable>
           <View style={s.row}>
@@ -343,7 +348,7 @@ export default function App() {
               >
                 <Text
                   style={{
-                    color: tab === t ? "#173e31" : "#70756b",
+                    color: tab === t ? theme.accent : theme.muted,
                     fontWeight: "600",
                   }}
                 >
@@ -399,10 +404,10 @@ export default function App() {
                   accessibilityLabel="Barbers cutting clients' hair in a welcoming neighbourhood shop"
                 />
                 <View style={s.photoCaption}>
-                  <Text style={{ color: "white", fontWeight: "700" }}>
+                  <Text style={{ color: theme.text, fontWeight: "700" }}>
                     Good people. Great cuts.
                   </Text>
-                  <Text style={{ color: "#eef3e5", fontSize: 12 }}>
+                  <Text style={{ color: theme.muted, fontSize: 12 }}>
                     Find your chair in the neighbourhood.
                   </Text>
                 </View>
@@ -460,6 +465,8 @@ export default function App() {
               </View>
             </View>
             <TextInput
+              placeholderTextColor={theme.muted}
+              selectionColor={theme.accent}
               style={[s.input, { marginTop: 24 }]}
               accessibilityLabel="Search barber shop or area"
               placeholder="Search by barber, shop or neighbourhood"
@@ -474,7 +481,9 @@ export default function App() {
                   style={[s.pill, sort === option && s.pillActive]}
                 >
                   <Text
-                    style={{ color: sort === option ? "white" : "#244e3a" }}
+                    style={{
+                      color: sort === option ? theme.accentInk : theme.text,
+                    }}
                   >
                     Sort by {option.toLowerCase()}
                   </Text>
@@ -507,7 +516,11 @@ export default function App() {
                     onPress={() => setBudget(v)}
                     style={[s.pill, budget === v && s.pillActive]}
                   >
-                    <Text style={{ color: budget === v ? "#fff" : "#435247" }}>
+                    <Text
+                      style={{
+                        color: budget === v ? theme.accentInk : theme.text,
+                      }}
+                    >
                       {v === "Any price" ? v : `Up to ${v}`}
                     </Text>
                   </Pressable>
@@ -532,7 +545,7 @@ export default function App() {
               ))}
             </ScrollView>
             {loading ? (
-              <ActivityIndicator size="large" color="#245540" />
+              <ActivityIndicator size="large" color={theme.accent} />
             ) : (
               <View style={s.grid}>
                 {barbers.map((b) => (
@@ -548,7 +561,9 @@ export default function App() {
                     }}
                     style={[s.card, { width: wide ? "48%" : "100%" }]}
                   >
-                    <View style={[s.portrait, { backgroundColor: b.color }]}>
+                    <View
+                      style={[s.portrait, { backgroundColor: theme.raised }]}
+                    >
                       <Text style={s.portraitInitials}>{b.initials}</Text>
                       <View style={s.distance}>
                         <Text style={s.small}>
@@ -573,7 +588,7 @@ export default function App() {
                           }}
                           style={{ padding: 10 }}
                         >
-                          <Text style={{ fontSize: 22, color: "#244e3a" }}>
+                          <Text style={{ fontSize: 22, color: theme.muted }}>
                             {favourites.includes(b.id) ? "♥" : "♡"}
                           </Text>
                         </Pressable>
@@ -621,7 +636,7 @@ export default function App() {
                 cachePolicy="memory-disk"
                 accessibilityLabel="Illustrative Zimbabwean neighbourhood barber giving a customer a fade haircut"
               />
-              <Text style={s.cardTitle}>Great with clippers?</Text>
+              <Text style={s.cardTitle}>Built for the neighbourhood.</Text>
               <Text style={s.muted}>
                 Provider subscriptions keep customer bookings free. Barber
                 onboarding is coming in the next release.
@@ -701,7 +716,9 @@ export default function App() {
         )}
         {!!requestError && (
           <View style={s.notice}>
-            <Text accessibilityRole="alert">{requestError}</Text>
+            <Text accessibilityRole="alert" style={{ color: theme.noticeText }}>
+              {requestError}
+            </Text>
             <Button
               label="Try again"
               secondary
@@ -793,7 +810,11 @@ export default function App() {
                     }}
                     style={[s.pill, date === day && s.pillActive]}
                   >
-                    <Text style={{ color: date === day ? "white" : "#244e3a" }}>
+                    <Text
+                      style={{
+                        color: date === day ? theme.accentInk : theme.text,
+                      }}
+                    >
                       {new Date(day + "T12:00:00Z").toLocaleDateString(
                         "en-GB",
                         {
@@ -809,6 +830,8 @@ export default function App() {
               </ScrollView>
               <Text style={s.label}>OR ENTER A DATE · YYYY-MM-DD</Text>
               <TextInput
+                placeholderTextColor={theme.muted}
+                selectionColor={theme.accent}
                 accessibilityLabel="Appointment date YYYY-MM-DD"
                 style={s.input}
                 value={date}
@@ -829,7 +852,11 @@ export default function App() {
                       onPress={() => setSlot(t)}
                       style={[s.pill, t === slot && s.pillActive]}
                     >
-                      <Text style={{ color: t === slot ? "white" : "#193d32" }}>
+                      <Text
+                        style={{
+                          color: t === slot ? theme.accentInk : theme.text,
+                        }}
+                      >
                         {time(t)}
                       </Text>
                     </Pressable>
@@ -926,7 +953,7 @@ export default function App() {
   );
 }
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#f8f8f2" },
+  safe: { flex: 1, backgroundColor: theme.background },
   page: {
     maxWidth: 1220,
     width: "100%",
@@ -945,15 +972,20 @@ const s = StyleSheet.create({
     fontSize: 29,
     fontWeight: "800",
     letterSpacing: -1.5,
-    color: "#193d32",
+    color: theme.text,
   },
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
-  navItem: { paddingVertical: 10, paddingHorizontal: 10, borderRadius: 20 },
-  activeNav: { backgroundColor: "#e8eddf" },
-  demo: { padding: 10, backgroundColor: "#efe9d7", borderRadius: 8 },
+  navItem: {
+    minHeight: 48,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    borderRadius: 20,
+  },
+  activeNav: { backgroundColor: theme.selected },
+  demo: { padding: 10, backgroundColor: theme.notice, borderRadius: 8 },
   demoText: {
     fontSize: 11,
-    color: "#67572f",
+    color: theme.noticeText,
     textAlign: "center",
     letterSpacing: 0.6,
   },
@@ -962,24 +994,24 @@ const s = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
     letterSpacing: 2,
-    color: "#4b674d",
+    color: theme.accent,
     marginBottom: 16,
   },
-  headline: { fontWeight: "800", letterSpacing: -2.8, color: "#183d30" },
+  headline: { fontWeight: "800", letterSpacing: -2.8, color: theme.text },
   subtitle: {
     fontSize: 16,
     lineHeight: 25,
-    color: "#6a7167",
+    color: theme.muted,
     maxWidth: 490,
     marginTop: 20,
     marginBottom: 20,
   },
-  small: { fontSize: 12, color: "#6b7568" },
+  small: { fontSize: 12, color: theme.muted },
   heroPhoto: {
     height: 440,
     borderRadius: 24,
     overflow: "hidden",
-    backgroundColor: "#dce4d1",
+    backgroundColor: theme.raised,
   },
   photoCaption: {
     position: "absolute",
@@ -988,7 +1020,7 @@ const s = StyleSheet.create({
     right: 18,
     padding: 18,
     borderRadius: 12,
-    backgroundColor: "#173d31de",
+    backgroundColor: theme.overlay,
     gap: 5,
   },
   steps: {
@@ -1000,7 +1032,7 @@ const s = StyleSheet.create({
   },
   heroArt: {
     minHeight: 320,
-    backgroundColor: "#dce4d1",
+    backgroundColor: theme.raised,
     borderTopLeftRadius: 130,
     borderTopRightRadius: 130,
     borderBottomLeftRadius: 15,
@@ -1012,21 +1044,26 @@ const s = StyleSheet.create({
   artEyebrow: {
     fontSize: 9,
     letterSpacing: 2,
-    color: "#435b3d",
+    color: theme.accent,
     marginTop: 22,
   },
-  scissors: { fontSize: 96, color: "#264633" },
+  scissors: { fontSize: 96, color: theme.text },
   artTitle: {
     fontSize: 26,
     fontWeight: "600",
     textAlign: "center",
-    color: "#264633",
+    color: theme.text,
   },
-  artFoot: { fontSize: 8, letterSpacing: 1.4, color: "#435b3d", marginTop: 20 },
+  artFoot: {
+    fontSize: 8,
+    letterSpacing: 1.4,
+    color: theme.accent,
+    marginTop: 20,
+  },
   searchPanel: {
-    backgroundColor: "#fff",
+    backgroundColor: theme.surface,
     borderWidth: 1,
-    borderColor: "#e2e5d9",
+    borderColor: theme.border,
     borderRadius: 14,
     padding: 22,
   },
@@ -1034,21 +1071,22 @@ const s = StyleSheet.create({
     fontSize: 10,
     letterSpacing: 1.3,
     fontWeight: "700",
-    color: "#6f7868",
+    color: theme.muted,
     marginTop: 12,
     marginBottom: 10,
   },
-  location: { fontSize: 18, fontWeight: "600", color: "#243e30" },
+  location: { fontSize: 18, fontWeight: "600", color: theme.text },
   button: {
-    backgroundColor: "#244e3a",
+    minHeight: 48,
+    backgroundColor: theme.accent,
     paddingVertical: 13,
     paddingHorizontal: 19,
     borderRadius: 8,
     alignItems: "center",
     marginVertical: 6,
   },
-  buttonText: { color: "white", fontWeight: "600", fontSize: 13 },
-  secondary: { backgroundColor: "#edf0e7" },
+  buttonText: { color: theme.accentInk, fontWeight: "600", fontSize: 13 },
+  secondary: { backgroundColor: theme.raised },
   sectionTop: {
     justifyContent: "space-between",
     gap: 20,
@@ -1059,36 +1097,43 @@ const s = StyleSheet.create({
     fontSize: 26,
     fontWeight: "700",
     letterSpacing: -0.7,
-    color: "#223c2e",
+    color: theme.text,
     marginBottom: 8,
   },
-  muted: { fontSize: 13, color: "#758071", lineHeight: 21, fontWeight: "400" },
+  muted: {
+    fontSize: 13,
+    color: theme.muted,
+    lineHeight: 21,
+    fontWeight: "400",
+  },
   pill: {
+    minHeight: 48,
     paddingVertical: 10,
     paddingHorizontal: 13,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#dce1d3",
-    backgroundColor: "#fff",
+    borderColor: theme.border,
+    backgroundColor: theme.surface,
   },
-  pillActive: { backgroundColor: "#244e3a", borderColor: "#244e3a" },
+  pillActive: { backgroundColor: theme.accent, borderColor: theme.border },
   category: {
+    minHeight: 48,
     paddingVertical: 14,
     paddingHorizontal: 21,
-    backgroundColor: "#f0f0e8",
+    backgroundColor: theme.raised,
     borderRadius: 10,
   },
   categoryActive: {
-    backgroundColor: "#e1e8d8",
+    backgroundColor: theme.selected,
     borderWidth: 1,
-    borderColor: "#a7b998",
+    borderColor: theme.border,
   },
-  categoryText: { fontSize: 14, color: "#5e6b58", fontWeight: "600" },
+  categoryText: { fontSize: 14, color: theme.muted, fontWeight: "600" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 20 },
   card: {
-    backgroundColor: "#fff",
+    backgroundColor: theme.surface,
     borderWidth: 1,
-    borderColor: "#e1e5d8",
+    borderColor: theme.border,
     borderRadius: 15,
     overflow: "hidden",
   },
@@ -1096,15 +1141,15 @@ const s = StyleSheet.create({
   portraitInitials: {
     fontSize: 68,
     fontWeight: "800",
-    color: "#314c3b",
-    opacity: 0.45,
+    color: theme.accent,
+    opacity: 0.8,
     letterSpacing: -5,
   },
   distance: {
     position: "absolute",
     bottom: 12,
     left: 14,
-    backgroundColor: "#ffffffed",
+    backgroundColor: theme.surface,
     padding: 7,
     borderRadius: 6,
   },
@@ -1112,58 +1157,60 @@ const s = StyleSheet.create({
   cardTitle: {
     fontSize: 19,
     fontWeight: "700",
-    color: "#263e30",
+    color: theme.text,
     marginBottom: 5,
   },
-  rating: { fontSize: 13, color: "#657242", fontWeight: "600" },
-  bio: { fontSize: 13, lineHeight: 22, color: "#687561", marginVertical: 14 },
-  price: { fontSize: 18, fontWeight: "700", color: "#294533" },
-  link: { fontSize: 13, color: "#315a40", fontWeight: "700" },
+  rating: { fontSize: 13, color: theme.accent, fontWeight: "600" },
+  bio: { fontSize: 13, lineHeight: 22, color: theme.muted, marginVertical: 14 },
+  price: { fontSize: 18, fontWeight: "700", color: theme.text },
+  link: { fontSize: 13, color: theme.accent, fontWeight: "700" },
   providerBanner: {
     marginTop: 40,
     padding: 25,
-    backgroundColor: "#e8eddf",
+    backgroundColor: theme.selected,
     borderRadius: 14,
   },
   content: { minHeight: 450, paddingVertical: 35 },
   panel: {
     padding: 24,
-    backgroundColor: "white",
+    backgroundColor: theme.surface,
     borderWidth: 1,
-    borderColor: "#e1e5d8",
+    borderColor: theme.border,
     borderRadius: 12,
     marginVertical: 12,
     gap: 8,
   },
   input: {
+    minHeight: 48,
+    color: theme.text,
     borderWidth: 1,
-    borderColor: "#d8dfd0",
-    backgroundColor: "white",
+    borderColor: theme.border,
+    backgroundColor: theme.surface,
     borderRadius: 7,
     padding: 14,
     fontSize: 15,
     marginVertical: 6,
   },
   notice: {
-    backgroundColor: "#f7e8dc",
+    backgroundColor: theme.notice,
     padding: 14,
-    color: "#834722",
+    color: theme.noticeText,
     lineHeight: 21,
     borderRadius: 8,
     marginVertical: 14,
   },
-  badge: { fontSize: 10, fontWeight: "700", color: "#527044" },
+  badge: { fontSize: 10, fontWeight: "700", color: theme.accent },
   footer: {
     marginTop: 45,
     paddingVertical: 28,
     borderTopWidth: 1,
-    borderColor: "#dce1d2",
+    borderColor: theme.border,
     gap: 10,
   },
-  overlay: { flex: 1, backgroundColor: "#0e211aa8" },
+  overlay: { flex: 1, backgroundColor: theme.overlay },
   modalScroll: { flexGrow: 1, justifyContent: "center", padding: 20 },
   modal: {
-    backgroundColor: "#fafbf5",
+    backgroundColor: theme.surface,
     borderRadius: 18,
     padding: 25,
     maxWidth: 580,
@@ -1172,7 +1219,7 @@ const s = StyleSheet.create({
   },
   service: {
     borderWidth: 1,
-    borderColor: "#d8dfd0",
+    borderColor: theme.border,
     padding: 16,
     marginVertical: 5,
     borderRadius: 8,
@@ -1180,5 +1227,5 @@ const s = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  serviceActive: { backgroundColor: "#e5ecdc", borderColor: "#9bb58c" },
+  serviceActive: { backgroundColor: theme.selected, borderColor: theme.border },
 });
