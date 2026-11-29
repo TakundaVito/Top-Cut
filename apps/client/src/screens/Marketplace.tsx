@@ -391,7 +391,7 @@ export default function App() {
               </View>
               <View style={[s.heroPhoto, { width: wide ? "48%" : "100%" }]}>
                 <Image
-                  source={require("../../assets/hero-barbers.webp")}
+                  source={require("../../assets/zim-barbers-hero.webp")}
                   style={{ width: "100%", height: "100%" }}
                   contentFit="cover"
                   priority="high"
@@ -609,6 +609,18 @@ export default function App() {
               </View>
             )}
             <View style={s.providerBanner}>
+              <Image
+                source={require("../../assets/zim-haircut-detail.webp")}
+                style={{
+                  width: "100%",
+                  height: 240,
+                  borderRadius: 12,
+                  marginBottom: 20,
+                }}
+                contentFit="cover"
+                cachePolicy="memory-disk"
+                accessibilityLabel="Illustrative Zimbabwean neighbourhood barber giving a customer a fade haircut"
+              />
               <Text style={s.cardTitle}>Great with clippers?</Text>
               <Text style={s.muted}>
                 Provider subscriptions keep customer bookings free. Barber
