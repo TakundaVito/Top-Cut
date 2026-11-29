@@ -1,1 +1,1 @@
-export {default} from '../screens/Marketplace';
+export { default } from "../screens/Marketplace";

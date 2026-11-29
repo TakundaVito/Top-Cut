@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "ClipNear",
+    "name": "Top Cut",
     "slug": "clipnear",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -22,6 +22,9 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "scheme": "clipnear"
+    "scheme": "clipnear",
+    "plugins": [
+      "expo-image"
+    ]
   }
 }

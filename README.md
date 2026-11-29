@@ -4,7 +4,7 @@ A barber marketplace for web and Android. Customers discover nearby barbers by h
 
 ## Current milestone
 
-Implemented: responsive Expo customer interface, haircut and budget filters, device location with area fallback, distance ordering, service details, slot selection, booking history and cancellation. A Node API supports an explicit in-memory demo and an authenticated Supabase mode. The initial migration adds PostGIS discovery, schedules, time off, price snapshots, RLS and overlapping appointment exclusion.
+Implemented: responsive Expo customer interface with an optimised barbershop photo hero, haircut and budget filters, name and area search, device location with area fallback, distance/price/rating sorting, device-saved barbers, service details, date shortcuts, slot selection, booking history and cancellation confirmation. A Node API supports an explicit in-memory demo with isolated signed visitor sessions and an authenticated Supabase mode. The initial migration adds PostGIS discovery, schedules, time off, price snapshots, RLS and overlapping appointment exclusion.
 
 This is an early development build. Sample profiles and reviews are fictional and labelled as preview data. No provider receives a real notification in demo mode. It is not a production service or an Android store release.
 
@@ -25,7 +25,7 @@ npm run dev:web
 
 PowerShell users can use `Copy-Item` instead of `cp`. Open the web URL Expo prints, normally http://localhost:8081. API health is http://localhost:4000/health.
 
-Demo mode is for local development only. It uses one shared demo customer and resets bookings on restart. Do not expose it as a real multi-user service.
+The hosted preview explicitly enables demo mode. It gives browser visitors separate signed HttpOnly sessions and resets bookings on restart. It is not durable account storage and must not be presented as a real booking service. Production launch requirements are tracked in `docs/production-readiness.md`.
 
 ## Android
 
