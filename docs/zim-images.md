@@ -5,8 +5,18 @@ Two AI-generated illustrative photographs replace the luxury salon styling with 
 Generated with the built-in ImageGen tool, then compressed to WebP for the application.
 
 Assets:
+- apps/client/assets/hero-harare-editorial.webp
+- apps/client/assets/hero-fade-detail.webp
 - apps/client/assets/zim-barbers-hero.webp
 - apps/client/assets/zim-haircut-detail.webp
+
+## Hero collage update December 2026
+
+The current hero uses a large editorial photograph with two supporting haircut details. There is no automatic slideshow, avoiding motion and keeping the primary image immediately visible. New images use WebP and the existing fingerprinted asset cache policy.
+
+Editorial prompt: Photorealistic editorial barbershop photograph for Top Cut Zimbabwe website hero. Landscape 3:2, professional full-frame camera, beautiful natural window light, realistic skin texture without beauty smoothing, candid authentic atmosphere. A stylish Black Zimbabwean adult male barber in a charcoal work shirt carefully giving a Black Zimbabwean adult male customer a precise textured fade haircut using professional clippers. Customer seated in clean black cape, faces and hands fully visible, natural anatomy. An attractive contemporary but attainable Harare neighbourhood barbershop with dark olive walls, warm timber counter, large simple mirror and daylight from shopfront. Immaculate hygiene, no clutter. Subtle street outside hints at Harare but no readable signs or flags. Compose the haircut and both men's faces near center, chest-up view suitable for wide or phone crop. Tasteful warm highlights and deep charcoal shadows complement a premium dark website. Real everyday Zimbabwean people, not fashion models posing. No text, no logos, no watermark.
+
+Detail prompt: Photorealistic editorial close-up photograph, landscape 3:2 for a Zimbabwean barber marketplace. Handsome adult Black Zimbabwean man in a clean charcoal barber cape, three-quarter profile showing a beautifully executed low fade and short natural textured curls. A professional Black barber's anatomically accurate hand lightly holds a clipper near the temple for final detailing. Calm confident customer expression. Authentic neat neighbourhood barbershop in Harare softly out of focus, simple mirror and warm natural daylight. Rich realistic dark skin tones, fine natural hair detail, documentary camera quality, shallow depth of field, understated charcoal and olive background, premium yet believable. Center the client's face and haircut so this can crop to a square. No text, logos, watermark, exaggerated skin retouching or invented signage.
 
 Hero prompt: Photorealistic candid editorial photograph of an ordinary contemporary Zimbabwean neighbourhood barbershop in Harare, wide landscape 3:2. Two Zimbabwean Black adult male barbers cutting the hair of two Zimbabwean Black adult male clients. Foreground client wears a clean charcoal barber cape, receiving a precise short textured fade with clippers, natural relaxed expression; second haircut visible in background. Authentic modest local shop: cream painted plaster walls, simple rectangular wall mirrors, well-used but tidy counters, clipper guards and disinfectant, practical barber chairs, daylight through an open shopfront, subtle glimpse outside of a low-rise Harare street and a parked white commuter minibus. Everyday locally appropriate clothes and realistic African hair textures. Warm natural daylight, documentary photography, realistic skin and hands, no luxury salon staging, no exotic safari motifs, no costumes, no flags, no invented readable signage, no logos, no text or watermarks. Main haircut centered for phone crop. Make this feel like a real working urban Zimbabwean barber business, clean and welcoming.
 

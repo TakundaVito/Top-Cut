@@ -394,22 +394,47 @@ export default function App() {
                   }
                 />
               </View>
-              <View style={[s.heroPhoto, { width: wide ? "48%" : "100%" }]}>
-                <Image
-                  source={require("../../assets/zim-barbers-hero.webp")}
-                  style={{ width: "100%", height: "100%" }}
-                  contentFit="cover"
-                  priority="high"
-                  cachePolicy="memory-disk"
-                  accessibilityLabel="Barbers cutting clients' hair in a welcoming neighbourhood shop"
-                />
-                <View style={s.photoCaption}>
-                  <Text style={{ color: theme.text, fontWeight: "700" }}>
-                    Good people. Great cuts.
-                  </Text>
-                  <Text style={{ color: theme.muted, fontSize: 12 }}>
-                    Find your chair in the neighbourhood.
-                  </Text>
+              <View style={[s.heroGallery, { width: wide ? "48%" : "100%" }]}>
+                <View style={[s.heroPhoto, { height: wide ? 330 : 290 }]}>
+                  <Image
+                    source={require("../../assets/hero-harare-editorial.webp")}
+                    style={{ width: "100%", height: "100%" }}
+                    contentFit="cover"
+                    priority="high"
+                    cachePolicy="memory-disk"
+                    accessibilityLabel="Illustrative Zimbabwean barber carefully giving a customer a fade haircut"
+                  />
+                  <View style={s.photoCaption}>
+                    <Text style={{ color: theme.text, fontWeight: "700" }}>
+                      Good people. Great cuts.
+                    </Text>
+                    <Text style={{ color: theme.muted, fontSize: 12 }}>
+                      Find your chair in the neighbourhood.
+                    </Text>
+                  </View>
+                </View>
+                <View style={s.heroDetails}>
+                  <View style={s.heroDetailTile}>
+                    <Image
+                      source={require("../../assets/hero-fade-detail.webp")}
+                      style={s.heroDetailImage}
+                      contentFit="cover"
+                      contentPosition="center"
+                      cachePolicy="memory-disk"
+                      accessibilityLabel="Illustrative close-up of a precise textured fade haircut"
+                    />
+                    <Text style={s.heroDetailLabel}>THE FINISHING TOUCH</Text>
+                  </View>
+                  <View style={s.heroDetailTile}>
+                    <Image
+                      source={require("../../assets/zim-haircut-detail.webp")}
+                      style={s.heroDetailImage}
+                      contentFit="cover"
+                      cachePolicy="memory-disk"
+                      accessibilityLabel="Illustrative everyday haircut in a Zimbabwean neighbourhood shop"
+                    />
+                    <Text style={s.heroDetailLabel}>YOUR LOCAL CONNECTION</Text>
+                  </View>
                 </View>
               </View>
             </View>
@@ -1012,6 +1037,24 @@ const s = StyleSheet.create({
     borderRadius: 24,
     overflow: "hidden",
     backgroundColor: theme.raised,
+  },
+  heroGallery: { gap: 12 },
+  heroDetails: { flexDirection: "row", gap: 12 },
+  heroDetailTile: {
+    flex: 1,
+    backgroundColor: theme.surface,
+    borderRadius: 14,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: theme.border,
+  },
+  heroDetailImage: { height: 140, width: "100%" },
+  heroDetailLabel: {
+    color: theme.muted,
+    fontSize: 9,
+    fontWeight: "700",
+    letterSpacing: 1,
+    padding: 12,
   },
   photoCaption: {
     position: "absolute",
