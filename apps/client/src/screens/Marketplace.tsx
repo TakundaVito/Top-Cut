@@ -23,10 +23,12 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { api, Barber, Booking, Service } from "../api";
 const auth =
   process.env.EXPO_PUBLIC_SUPABASE_URL &&
-  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY
+  (process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY)
     ? createClient(
         process.env.EXPO_PUBLIC_SUPABASE_URL,
-        process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
+        (process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+          process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY)!,
         {
           auth: {
             storage: AsyncStorage,

@@ -32,7 +32,10 @@ export function createApp(config = {}) {
       "Production requires Supabase or an explicitly enabled demo deployment",
     );
   const url = config.url ?? process.env.SUPABASE_URL,
-    key = config.key ?? process.env.SUPABASE_ANON_KEY;
+    key =
+      config.key ??
+      process.env.SUPABASE_PUBLISHABLE_KEY ??
+      process.env.SUPABASE_ANON_KEY;
   if (mode === "supabase" && (!url || !key))
     throw Error("Supabase URL and anon key required");
   const store = new DemoStore();
