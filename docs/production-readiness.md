@@ -1,5 +1,11 @@
 # Production readiness
 
+## December discovery and appointment improvements
+
+Search distance is selectable at 5, 10, 20 or 50 km, with matching counts and reset filters. The hero action uses the actual measured search-panel position rather than a hardcoded scroll offset. Saved favourite data is validated before use. Upcoming appointments and history are separate, with an explicit refresh action, loading feedback, calendar links for active future bookings, and a rebooking shortcut. Device time updates once a minute so expired appointments do not keep showing active controls indefinitely. Provider sharing uses the platform share sheet.
+
+Health discovery now participates in retries, allowing recovery after a sleeping API wakes. The web host has a regression test for deep links, security/cache headers and missing asset responses. Missing static assets return JSON 404 responses rather than SPA HTML.
+
 ## Delivered in this revision
 
 - Generated editorial barbershop hero with two clients getting haircuts. The photograph is illustrative, not a claim that the pictured people are registered providers. A 1200 by 800 WebP of approximately 86 KB ships with the app. Expo Image prioritises and caches it.

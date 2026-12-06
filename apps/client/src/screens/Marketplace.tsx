@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef } from "react";
 import {
   ActivityIndicator,
   Linking,
+  Share,
   Modal,
   Platform,
   Pressable,
@@ -14,7 +15,7 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import { router, usePathname } from "expo-router";
+import { router, useLocalSearchParams, usePathname } from "expo-router";
 import { Image } from "expo-image";
 import { useResource } from "../useResource";
 import { StatusBar } from "expo-status-bar";
@@ -84,8 +85,13 @@ function Button({
 }
 export default function App() {
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const searchY = useRef(0);
   const wide = useWindowDimensions().width > 850;
   const pathname = usePathname();
+  const { barber: rebookBarber, rebook } = useLocalSearchParams<{
+    barber?: string;
+    rebook?: string;
+  }>();
   const tab =
     pathname === "/appointments"
       ? "Appointments"
@@ -93,7 +99,7 @@ export default function App() {
         ? "Account"
         : "Explore";
   const setTab = (value: string) =>
-    router.push(
+    router.navigate(
       value === "Appointments"
         ? "/appointments"
         : value === "Account"
@@ -103,7 +109,6 @@ export default function App() {
   const [category, setCategory] = useState("All cuts"),
     [budget, setBudget] = useState("Any price"),
     [error, setError] = useState(""),
-    [mode, setMode] = useState(""),
     [session, setSession] = useState<Session | null>(null),
     [coords, setCoords] = useState({ lat: -17.805, lng: 31.045 }),
     [place, setPlace] = useState("Central Harare"),
@@ -117,14 +122,29 @@ export default function App() {
     [password, setPassword] = useState(""),
     [authMessage, setAuthMessage] = useState("");
   const token = session?.access_token;
+  const [radius, setRadius] = useState(20),
+    [appointmentView, setAppointmentView] = useState("Upcoming");
+
   const [revision, setRevision] = useState(0),
     [search, setSearch] = useState(""),
     [sort, setSort] = useState("Nearest"),
     [favourites, setFavourites] = useState<string[]>([]),
     [savedOnly, setSavedOnly] = useState(false),
     [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
-  const [todayNow] = useState(() => Date.now());
+  const health = useResource<{ mode: string } | null>(
+    "/health",
+    null,
+    undefined,
+    revision,
+  );
+  const mode = health.data?.mode ?? "";
+  const [todayNow, setTodayNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setTodayNow(Date.now()), 60000);
+    return () => clearInterval(timer);
+  }, []);
   const query = new URLSearchParams({
+    radius: String(radius),
     lat: String(coords.lat),
     lng: String(coords.lng),
     maxPrice: budget === "Any price" ? "1000" : budget.slice(1),
@@ -144,7 +164,7 @@ export default function App() {
         [b.name, b.shop, b.area]
           .join(" ")
           .toLowerCase()
-          .includes(search.toLowerCase()),
+          .includes(search.trim().toLowerCase()),
     )
     .sort((a, b) =>
       sort === "Price"
@@ -173,18 +193,49 @@ export default function App() {
     token,
     revision,
   );
-  const bookings = appointments.data;
+  const allBookings = appointments.data;
+  const upcoming = allBookings
+    .filter((b) => b.status === "confirmed" && +new Date(b.start) > todayNow)
+    .sort((a, b) => +new Date(a.start) - +new Date(b.start));
+  const bookings =
+    appointmentView === "Upcoming"
+      ? upcoming
+      : allBookings
+          .filter(
+            (b) => b.status !== "confirmed" || +new Date(b.start) <= todayNow,
+          )
+          .sort((a, b) => +new Date(b.start) - +new Date(a.start));
   const history = async () => {
     setRevision((r) => r + 1);
   };
   useEffect(() => {
-    AsyncStorage.getItem("topcut-favourites").then((v) => {
-      if (v)
-        try {
-          setFavourites(JSON.parse(v));
-        } catch {}
-    });
+    AsyncStorage.getItem("topcut-favourites")
+      .then((v) => {
+        if (v)
+          try {
+            const parsed: unknown = JSON.parse(v);
+            if (Array.isArray(parsed))
+              setFavourites(
+                parsed
+                  .filter((id): id is string => typeof id === "string")
+                  .slice(0, 100),
+              );
+          } catch {}
+      })
+      .catch(() => {});
   }, []);
+  const [appliedRebook, setAppliedRebook] = useState<string | undefined>();
+  if (
+    typeof rebookBarber === "string" &&
+    rebookBarber &&
+    appliedRebook !== (rebook ?? rebookBarber)
+  ) {
+    setAppliedRebook(rebook ?? rebookBarber);
+    setSearch(rebookBarber);
+    setCategory("All cuts");
+    setBudget("Any price");
+    setSavedOnly(false);
+  }
   function favourite(id: string) {
     const next = favourites.includes(id)
       ? favourites.filter((x) => x !== id)
@@ -195,16 +246,13 @@ export default function App() {
     );
   }
   const requestError =
-    error || discovery.error || availability.error || appointments.error;
+    error ||
+    health.error ||
+    discovery.error ||
+    availability.error ||
+    appointments.error;
 
   useEffect(() => {
-    api<{ mode: string }>("/health")
-      .then((x) => setMode(x.mode))
-      .catch(() =>
-        setError(
-          "Cannot reach the API. Start the server and check the API URL.",
-        ),
-      );
     if (!auth) return;
     auth.auth.getSession().then(({ data }) => setSession(data.session));
     const { data } = auth.auth.onAuthStateChange((_e, v) => setSession(v));
@@ -229,7 +277,7 @@ export default function App() {
     }
   }
   async function book() {
-    if (!selected || !service || !slot) return;
+    if (!selected || !service || !slot || !slots.includes(slot) || busy) return;
     setBusy(true);
     setMessage("");
     try {
@@ -246,6 +294,7 @@ export default function App() {
         token,
       );
       setSelected(null);
+      setAppointmentView("Upcoming");
       setTab("Appointments");
       await history();
     } catch (e) {
@@ -390,7 +439,7 @@ export default function App() {
                   label="Explore local barbers ↓"
                   onPress={() =>
                     scrollRef.current?.scrollTo({
-                      y: wide ? 610 : 950,
+                      y: searchY.current,
                       animated: true,
                     })
                   }
@@ -453,7 +502,12 @@ export default function App() {
                 </View>
               ))}
             </View>
-            <View style={s.searchPanel}>
+            <View
+              style={s.searchPanel}
+              onLayout={(event) => {
+                searchY.current = event.nativeEvent.layout.y;
+              }}
+            >
               <View
                 style={[
                   s.row,
@@ -490,6 +544,26 @@ export default function App() {
                   </Pressable>
                 ))}
               </View>
+            </View>
+            <View style={[s.row, { flexWrap: "wrap", marginTop: 16 }]}>
+              <Text style={s.muted}>Search distance</Text>
+              {[5, 10, 20, 50].map((km) => (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: radius === km }}
+                  key={km}
+                  onPress={() => setRadius(km)}
+                  style={[s.pill, radius === km && s.pillActive]}
+                >
+                  <Text
+                    style={{
+                      color: radius === km ? theme.accentInk : theme.text,
+                    }}
+                  >
+                    {km} km
+                  </Text>
+                </Pressable>
+              ))}
             </View>
             <TextInput
               placeholderTextColor={theme.muted}
@@ -532,7 +606,11 @@ export default function App() {
                 <Text style={s.sectionTitle}>
                   Find your next favourite barber
                 </Text>
-                <Text style={s.muted}>Within 20 km · prices in USD</Text>
+                <Text style={s.muted}>
+                  {barbers.length} matching{" "}
+                  {barbers.length === 1 ? "barber" : "barbers"} · within{" "}
+                  {radius} km · USD
+                </Text>
               </View>
               <View style={[s.row, { flexWrap: "wrap" }]}>
                 {["Any price", "$5", "$10", "$15"].map((v) => (
@@ -646,8 +724,20 @@ export default function App() {
               <View style={s.panel}>
                 <Text style={s.cardTitle}>No matching barbers nearby</Text>
                 <Text style={s.muted}>
-                  Try another haircut, budget or area.
+                  Try another haircut, budget or area. You can also widen the
+                  search distance.
                 </Text>
+                <Button
+                  label="Reset filters"
+                  secondary
+                  onPress={() => {
+                    setCategory("All cuts");
+                    setBudget("Any price");
+                    setSearch("");
+                    setSavedOnly(false);
+                    setRadius(20);
+                  }}
+                />
               </View>
             )}
             <View style={s.providerBanner}>
@@ -675,12 +765,47 @@ export default function App() {
           <View style={s.content}>
             <Text style={s.sectionTitle}>Your appointments</Text>
             <Text style={s.muted}>All times are shown in Harare time.</Text>
-            {mode !== "demo" && !session ? (
+            <View style={[s.row, { flexWrap: "wrap", marginVertical: 16 }]}>
+              {["Upcoming", "History"].map((view) => (
+                <Pressable
+                  key={view}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: appointmentView === view }}
+                  onPress={() => setAppointmentView(view)}
+                  style={[s.pill, appointmentView === view && s.pillActive]}
+                >
+                  <Text
+                    style={{
+                      color:
+                        appointmentView === view ? theme.accentInk : theme.text,
+                    }}
+                  >
+                    {view}
+                    {view === "Upcoming" ? " (" + upcoming.length + ")" : ""}
+                  </Text>
+                </Pressable>
+              ))}
+              <Button
+                label="Refresh"
+                secondary
+                onPress={() => setRevision((r) => r + 1)}
+              />
+            </View>
+            {health.loading || appointments.loading ? (
+              <View style={s.panel}>
+                <ActivityIndicator color={theme.accent} />
+                <Text style={s.muted}>Loading your appointments…</Text>
+              </View>
+            ) : mode !== "demo" && !session ? (
               signin
             ) : !bookings.length ? (
               <View style={s.panel}>
                 <Text style={s.cardTitle}>A fresh start awaits</Text>
-                <Text style={s.muted}>Your bookings will appear here.</Text>
+                <Text style={s.muted}>
+                  {appointmentView === "Upcoming"
+                    ? "Your next booked haircut will appear here."
+                    : "Past and cancelled appointments will appear here."}
+                </Text>
                 <Button
                   label="Find a barber"
                   onPress={() => setTab("Explore")}
@@ -707,6 +832,46 @@ export default function App() {
                     })}{" "}
                     at {time(b.start)} · ${b.price} {b.currency}
                   </Text>
+                  <Button
+                    label="Book this barber again"
+                    secondary
+                    onPress={() => {
+                      router.navigate({
+                        pathname: "/",
+                        params: {
+                          barber: b.barberName,
+                          rebook: String(Date.now()),
+                        },
+                      });
+                    }}
+                  />
+                  <Button
+                    label="Add to calendar"
+                    disabled={
+                      b.status !== "confirmed" || +new Date(b.start) <= todayNow
+                    }
+                    secondary
+                    onPress={() => {
+                      const stamp = (value: string) =>
+                        new Date(value)
+                          .toISOString()
+                          .replace(/[-:]/g, "")
+                          .replace(/\.\d{3}Z$/, "Z");
+                      Linking.openURL(
+                        "https://calendar.google.com/calendar/render?" +
+                          new URLSearchParams({
+                            action: "TEMPLATE",
+                            text: b.service + " at " + b.shop,
+                            dates: stamp(b.start) + "/" + stamp(b.end),
+                            details:
+                              "Booked with " +
+                              b.barberName +
+                              " through Top Cut. Check your appointment in the app.",
+                            location: b.shop,
+                          }),
+                      );
+                    }}
+                  />
                   {b.status === "confirmed" &&
                     +new Date(b.start) > todayNow && (
                       <Button
@@ -785,6 +950,22 @@ export default function App() {
                 />
               </View>
               <Text style={s.sectionTitle}>{selected?.shop}</Text>
+              <Button
+                label="Share barber"
+                secondary
+                onPress={() => {
+                  if (selected)
+                    Share.share({
+                      message:
+                        selected.shop +
+                        " in " +
+                        selected.area +
+                        " — find " +
+                        selected.name +
+                        " on Top Cut: https://top-cut.onrender.com",
+                    });
+                }}
+              />
               <Text style={s.muted}>
                 {selected?.name} · {selected?.area}
               </Text>
